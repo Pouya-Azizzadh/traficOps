@@ -1,0 +1,22 @@
+# Prometheus configuration for TrafiCops.
+# Container/Compose service names are used as targets (api, prometheus, node-exporter).
+# For local (non-container) runs, override targets via a mounted config or ports.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # TrafiCops FastAPI — reuses the existing /metrics endpoint (no duplicate metrics).
+  - job_name: traficops-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
+
+  # Infrastructure health (node exporter, added in docker-compose).
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]

@@ -1,0 +1,73 @@
+# DVC pipeline for Traffic MLOps.
+# Stages are thin wrappers around src/traficops modules (no duplicated logic).
+# Run with:  dvc repro
+# (Requires DVC:  python -m pip install -e ".[orchestration]"  or  pip install dvc)
+stages:
+  ingest:
+    cmd: PYTHONPATH=src:. python -m traficops.pipeline ingest
+    deps:
+      - data/traffic_hourly_dataset.tsf
+      - configs/data.yaml
+      - src/traficops/data/tsf_loader.py
+      - src/traficops/pipeline.py
+    params:
+      - configs/data.yaml
+    outs:
+      - artifacts/processed/series_metadata.csv
+      - artifacts/reports/ingest_report.json
+
+  validate:
+    cmd: PYTHONPATH=src:. python -m traficops.pipeline validate
+    deps:
+      - data/traffic_hourly_dataset.tsf
+      - configs/data.yaml
+      - src/traficops/data/validate.py
+      - artifacts/processed/series_metadata.csv
+    params:
+      - configs/data.yaml
+    outs:
+      - artifacts/reports/validation_report.json
+
+  preprocess:
+    cmd: PYTHONPATH=src:. python -m traficops.pipeline preprocess
+    deps:
+      - data/traffic_hourly_dataset.tsf
+      - configs/data.yaml
+      - src/traficops/data
+      - artifacts/reports/validation_report.json
+    params:
+      - configs/data.yaml
+    outs:
+      - artifacts/preprocess/scaler.joblib
+      - artifacts/preprocess/preprocess_config.yaml
+      - artifacts/preprocess/window_metadata.csv
+
+  train:
+    cmd: PYTHONPATH=src:. python -m traficops.pipeline train
+    deps:
+      - data/traffic_hourly_dataset.tsf
+      - configs/data.yaml
+      - configs/model.yaml
+      - src/traficops/models
+      - src/traficops/training
+      - artifacts/preprocess/scaler.joblib
+    params:
+      - configs/data.yaml
+      - configs/model.yaml
+    outs:
+      - artifacts/models/model.pt
+      - artifacts/metrics/train_metrics.json
+
+  evaluate:
+    cmd: PYTHONPATH=src:. python -m traficops.pipeline evaluate
+    deps:
+      - data/traffic_hourly_dataset.tsf
+      - configs/data.yaml
+      - configs/model.yaml
+      - src/traficops/baselines
+      - artifacts/models/model.pt
+    params:
+      - configs/data.yaml
+      - configs/model.yaml
+    outs:
+      - artifacts/metrics/eval_metrics.json

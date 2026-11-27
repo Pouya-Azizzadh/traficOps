@@ -1,0 +1,5 @@
+artifacts:
+  processed_dir: artifacts/processed
+  scaler_dir: artifacts/scalers
+  model_dir: artifacts/models
+  metrics_dir: artifacts/metrics

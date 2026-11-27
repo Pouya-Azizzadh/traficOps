@@ -1,0 +1,16 @@
+# Model configuration kept separate from model implementation.
+model:
+  name: lstm
+  input_size: 1
+  hidden_size: 64
+  num_layers: 2
+  dropout: 0.1
+  # forecast_horizon is read from configs/data.yaml
+
+training:
+  batch_size: 64
+  epochs: 50
+  learning_rate: 0.001
+  early_stopping:
+    patience: 5
+    min_delta: 0.0001

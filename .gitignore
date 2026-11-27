@@ -1,0 +1,44 @@
+# Data (DVC-tracked, not in git)
+/data/*
+!/data/.gitkeep
+!/data/*.dvc
+
+# DVC
+/.dvc/cache
+/.dvc/tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# MLflow / artifacts
+mlruns/
+mlartifacts/
+
+# Models / processed artifacts
+/artifacts/
+*.pt
+*.ckpt
+
+# OS
+.DS_Store
+
+# Airflow local
+.airflow/
+airflow.db
+airflow.cfg
+logs/
+
+# Env
+.env

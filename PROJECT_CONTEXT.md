@@ -305,3 +305,54 @@ After each phase:
 Never create placeholder implementations for core functionality.
 
 The final project must be runnable using Docker Compose and documented in README.md.
+
+---
+
+## 12. Implementation Status & Setup (living section)
+
+### Progress
+- Phase 0 Scaffolding — done
+- Phase 1 Schema layer — done
+- Phase 2 Ingestion / validation / preprocessing / windowing — done
+- Phase 3 LSTM model + training — done
+- Phase 4 Seasonal Naive baseline — done
+- Phase 5 MLflow + PostgreSQL (backend config) — done
+- Phase 6 DVC pipeline — done (validated)
+- Phase 7 Airflow DAG — done
+- Phase 8 FastAPI serving — done
+- Phase 9 Prometheus + Grafana monitoring — done
+- Phase 10 Docker/Compose + CI/CD — done (Dockerfiles, compose validated; container smoke test blocked by registry RBAC)
+- Root `dvc.lock` still not generated (documented limitation; not committed).
+
+## Phase 11 — Final validation (verified results)
+
+Verified in this environment:
+- Full test suite: **160 passed, 0 failed, 0 skipped** (`pytest -q`).
+- `docker compose config`: **valid** (9 services).
+- Git: dataset untracked + Git-ignored; `data/...tsf.dvc` staged; nothing committed.
+
+Not yet verified (blocked, not claimed as passing):
+- Container services (PostgreSQL/MLflow/Airflow/FastAPI/Prometheus/Grafana/Node
+  Exporter): image pulls denied by registry RBAC
+  (`pull access denied ... RBAC: access denied`); only `python:3.11-slim` is local.
+- Model serving from MLflow registry + 24h forecast: **no trained checkpoint exists**
+  (`artifacts/` absent) and training was not run (needs approval).
+- LSTM vs Seasonal Naive metrics (MAE/RMSE/MSE/sMAPE/MASE) on the real test split:
+  **not computed** — no checkpoint; metrics are never invented.
+- Root `dvc.lock`: not generated (full 50-epoch run is expensive; approval required).
+
+Dependency note (local vs Docker pins): local `fsspec==2023.12.2` (Airflow-downgraded)
+vs Docker pin `2024.6.1`; local `torch==2.13.0` vs pin `2.2.2`; `psycopg` not installed
+locally (no live DB). Docker pins are the documented compatible set.
+
+### Setup
+1. Python 3.11+.
+2. Install deps: `python -m pip install -r requirements.txt` (or `pip install -e ".[dev,orchestration]"`).
+3. `cp .env.example .env` and set MLflow/PostgreSQL values (no secrets in code).
+4. Run tests: `python -m pytest -q` (use `-m "not slow"` to skip the real-dataset test).
+
+### Execution
+- Preprocess + train via the Python API (see README.md).
+- MLflow tracking/registry via `traficops.tracking.TrackingService`; PostgreSQL is
+  configured as the MLflow backend store through `MLFLOW_BACKEND_STORE_URI`.
+- DVC and Airflow orchestration wrap these same modules (no logic duplication).

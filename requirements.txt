@@ -1,0 +1,39 @@
+# Core data / numerics
+pandas>=2.2
+numpy>=1.26
+pyyaml>=6.0
+
+# Validation & config
+pandera>=0.19
+pydantic>=2.7
+pydantic-settings>=2.3
+python-dotenv>=1.0
+
+# Dataset parsing
+aeon>=0.8
+
+# Modeling
+scikit-learn>=1.5
+torch>=2.2
+
+# Experiment tracking & metadata
+mlflow>=2.16
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1
+
+# Serving
+fastapi>=0.111
+uvicorn>=0.30
+httpx>=0.27
+
+# Monitoring
+prometheus-client>=0.14
+
+# Testing / tooling (dev)
+pytest>=7.4
+ruff>=0.5
+black>=23.11
+
+# Orchestration & versioning (installed separately; see extras)
+# apache-airflow>=2.9
+# dvc>=3.50

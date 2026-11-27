@@ -1,0 +1,22 @@
+# Pins for the Airflow image (extends apache/airflow:2.9.3-python3.11).
+# Airflow itself is provided by the base image; we add DVC + the project runtime
+# deps needed by `dvc repro` (which invokes traficops.pipeline).
+# Dependency decisions:
+#   - SQLAlchemy 1.4.52 (Airflow 2.9.3 requires <2.0).
+#   - fsspec 2024.6.1 (DVC needs >=2024.2.0; overrides Airflow's 2023.x pin).
+#   - psycopg2-binary for Airflow's Postgres driver; psycopg (v3) for MLflow/app.
+apache-airflow==2.9.3
+dvc==3.67.1
+fsspec==2024.6.1
+psycopg2-binary==2.9.9
+psycopg[binary]==3.1.19
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.6.1
+torch==2.2.2
+mlflow==2.16.2
+SQLAlchemy==1.4.52
+pandera==0.36.0
+prometheus-client==0.14.1
+PyYAML==6.0.1
+joblib==1.4.2

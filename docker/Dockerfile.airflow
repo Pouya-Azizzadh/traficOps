@@ -1,0 +1,16 @@
+# Airflow image (webserver/scheduler/init) extending the official image.
+# Adds DVC + project runtime deps so the DAG can run `dvc repro` (no logic dup).
+FROM apache/airflow:2.9.3-python3.11
+
+USER airflow
+
+COPY docker/requirements-airflow.txt /tmp/requirements-airflow.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-airflow.txt
+
+# Project code (DAGs orchestrate these modules; they are not reimplemented).
+COPY --chown=airflow:root src/ /opt/airflow/src/
+COPY --chown=airflow:root schemas/ /opt/airflow/schemas/
+COPY --chown=airflow:root configs/ /opt/airflow/configs/
+COPY --chown=airflow:root dags/ /opt/airflow/dags/
+
+ENV PYTHONPATH=/opt/airflow/src:/opt/airflow

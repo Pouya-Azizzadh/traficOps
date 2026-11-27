@@ -1,0 +1,14 @@
+# MLflow tracking server image (PostgreSQL backend + persistent artifacts).
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN pip install --no-cache-dir "mlflow==2.16.2" "psycopg[binary]==3.1.19"
+
+EXPOSE 5000
+
+# Backend store + artifact root come from env (docker-compose), never hardcoded.
+CMD ["sh", "-c", "mlflow server --host 0.0.0.0 --port 5000 \
+    --backend-store-uri \"$MLFLOW_BACKEND_STORE_URI\" \
+    --artifacts-root \"$MLFLOW_ARTIFACT_ROOT\""]

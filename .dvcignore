@@ -1,0 +1,5 @@
+# DVC ignore patterns (files DVC should not hash/track)
+.DS_Store
+__pycache__/
+*.pyc
+.env

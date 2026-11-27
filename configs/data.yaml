@@ -1,0 +1,21 @@
+# Data / windowing configuration (config-driven, no hardcoding in code).
+dataset:
+  name: San_Francisco_Traffic
+  path: data/traffic_hourly_dataset.tsf
+  frequency: hourly
+  # NOTE: series_length is NOT hardcoded. It is derived from the dataset at
+  # runtime and validated for consistency across all series.
+
+windowing:
+  input_window: 168      # 7 days hourly
+  forecast_horizon: 24   # 1 day hourly
+  stride: 1
+
+split:
+  # Chronological, per series. Fractions must sum to 1.0.
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+scaling:
+  method: standard   # fit on TRAIN only

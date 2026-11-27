@@ -1,0 +1,25 @@
+# Keep the build context small and secret-free.
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.env
+.DS_Store
+
+# Large data / generated artifacts are mounted or versioned by DVC, not built in.
+data
+artifacts
+mlruns
+mlartifacts
+.dvc/cache
+.dvc/tmp
+dvc.lock
+
+# Local caches
+.airflow
+*.log
